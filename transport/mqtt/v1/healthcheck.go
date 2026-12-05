@@ -73,6 +73,8 @@ type HeartBeat struct {
 	Uptime       int64  `json:"uptime"`
 	IP           string `json:"ip"`
 	ResourceName string `json:"hostname"`
+	ACLHash      string `json:"aclhash"`
+	TotUsers     int    `json:"totusers"`
 }
 
 // OnHeartBeat handles heartbeats from
@@ -87,4 +89,9 @@ func (v1 mqttHandler) OnHeartBeatHandler(client mqtt.Client, msg mqtt.Message) {
 	dbstore.ResourceHeartbeat(models.Resource{
 		Name: hb.ResourceName,
 	})
+
+	// hack-rfid heartbeats carry the device's ACL hash; esp-rfid ones don't
+	if hb.ACLHash != "" {
+		dbstore.RecordDeviceHash(resourceNameFromTopic(msg.Topic()), hb.ACLHash, hb.TotUsers)
+	}
 }

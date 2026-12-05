@@ -49,4 +49,74 @@ describe('ResourceService', () => {
       `${resourceUrlSegment}/deleteacls`
     );
   });
+
+  it('should get ACL sync for a resource', () => {
+    // ARRANGE
+    http.get.and.returnValue(of(null));
+
+    // ACT
+    service.getACLSync('front door').subscribe();
+
+    // ASSERT
+    expect(http.get).toHaveBeenCalledWith(
+      `${resourceUrlSegment}/front%20door/aclsync`
+    );
+  });
+
+  it('should ask a resource for its device UIDs', () => {
+    // ARRANGE
+    http.post.and.returnValue(of(null));
+
+    // ACT
+    service.fetchDeviceUIDs('frontdoor').subscribe();
+
+    // ASSERT
+    expect(http.post).toHaveBeenCalledWith(
+      `${resourceUrlSegment}/frontdoor/aclsync/fetch`,
+      {}
+    );
+  });
+
+  it('should add a UID to a device', () => {
+    // ARRANGE
+    http.post.and.returnValue(of(null));
+
+    // ACT
+    service
+      .addDeviceUID('frontdoor', { uid: 'AAAA', name: 'Ada' })
+      .subscribe();
+
+    // ASSERT
+    expect(http.post).toHaveBeenCalledWith(
+      `${resourceUrlSegment}/frontdoor/aclsync/uid`,
+      { uid: 'AAAA', name: 'Ada' }
+    );
+  });
+
+  it('should fix all missing fobs on a device', () => {
+    // ARRANGE
+    http.post.and.returnValue(of(null));
+
+    // ACT
+    service.fixDevice('frontdoor', 'addMissing').subscribe();
+
+    // ASSERT
+    expect(http.post).toHaveBeenCalledWith(
+      `${resourceUrlSegment}/frontdoor/aclsync/fix/addMissing`,
+      {}
+    );
+  });
+
+  it('should open a resource by name', () => {
+    // ARRANGE
+    http.post.and.returnValue(of(null));
+
+    // ACT
+    service.openResource('Stronghold').subscribe();
+
+    // ASSERT
+    expect(http.post).toHaveBeenCalledWith(`${resourceUrlSegment}/open`, {
+      name: 'Stronghold',
+    });
+  });
 });

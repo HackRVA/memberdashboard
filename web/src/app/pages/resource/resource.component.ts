@@ -6,6 +6,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatDialog } from '@angular/material/dialog';
 import { MatMenuModule } from '@angular/material/menu';
+import { RouterLink } from '@angular/router';
 import { Observable, of, switchMap } from 'rxjs';
 import { ResourceResponse } from '@md-shared/types';
 import { ResourceService } from '@md-shared/services';
@@ -19,6 +20,7 @@ import { ResourceManagementData } from './types';
         MatButtonModule,
         MatIconModule,
         MatMenuModule,
+        RouterLink,
         ActionBarComponent,
     ],
     templateUrl: './resource.component.html',
