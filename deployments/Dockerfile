@@ -2,9 +2,9 @@ FROM node:20.19.5 as frontend-build
 
 WORKDIR /app
 
-COPY ./web/package.json /app
+COPY ./web/package.json ./web/package-lock.json /app/
 
-RUN npm i
+RUN npm ci
 
 COPY ./web /app
 # compile and bundle typescript

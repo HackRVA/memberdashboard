@@ -164,14 +164,14 @@ export class ReportComponent implements OnInit, AfterViewInit {
         this.tooltipText(datum.data, total)
       )
       .on('pointerenter focus', (event, datum) => {
-        select(event.currentTarget).classed('active', true);
+        select(event.currentTarget as Element).classed('active', true);
         this.showTooltip(tooltip, this.tooltipText(datum.data, total), event);
       })
       .on('pointermove', (event) =>
         this.positionTooltip(tooltip, event)
       )
       .on('pointerleave blur', (event) => {
-        select(event.currentTarget).classed('active', false);
+        select(event.currentTarget as Element).classed('active', false);
         tooltip.style('opacity', 0);
       });
 
@@ -312,7 +312,7 @@ export class ReportComponent implements OnInit, AfterViewInit {
         (datum) => `${datum.month}, ${datum.tier}: ${datum.value} members`
       )
       .on('pointerenter focus', (event, datum) => {
-        select(event.currentTarget).classed('active', true);
+        select(event.currentTarget as Element).classed('active', true);
         this.showTooltip(
           tooltip,
           `${datum.month} · ${datum.tier}: ${datum.value} members`,
@@ -321,7 +321,7 @@ export class ReportComponent implements OnInit, AfterViewInit {
       })
       .on('pointermove', (event) => this.positionTooltip(tooltip, event))
       .on('pointerleave blur', (event) => {
-        select(event.currentTarget).classed('active', false);
+        select(event.currentTarget as Element).classed('active', false);
         tooltip.style('opacity', 0);
       });
 
@@ -477,7 +477,7 @@ export class ReportComponent implements OnInit, AfterViewInit {
           `${datum.month}: ${datum.value >= 0 ? '+' : ''}${datum.value} members`
       )
       .on('pointerenter focus', (event, datum) => {
-        select(event.currentTarget).classed('active', true);
+        select(event.currentTarget as Element).classed('active', true);
         this.showTooltip(
           tooltip,
           `${datum.month}: ${datum.value >= 0 ? '+' : ''}${datum.value} members`,
@@ -486,7 +486,7 @@ export class ReportComponent implements OnInit, AfterViewInit {
       })
       .on('pointermove', (event) => this.positionTooltip(tooltip, event))
       .on('pointerleave blur', (event) => {
-        select(event.currentTarget).classed('active', false);
+        select(event.currentTarget as Element).classed('active', false);
         tooltip.style('opacity', 0);
       });
 
