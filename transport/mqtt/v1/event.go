@@ -26,6 +26,10 @@ func (v1 mqttHandler) ReceiveHandler(client mqtt.Client, msg mqtt.Message) {
 		return
 	}
 
+	if handleDeviceReply(msg.Topic(), msg.Payload()) {
+		return
+	}
+
 	if payload.EventTime == 0 {
 		logger.Println("receive: ", string(msg.Payload()))
 		return

@@ -54,6 +54,8 @@ type (
 		PushOne(m models.Member)
 		DeleteResourceACL()
 		CheckStatus(r models.Resource)
+		RequestDeviceUIDs(r models.Resource)
+		AddDeviceUID(r models.Resource, uid string, name string)
 		MQTT() mqtt.MQTTServer
 	}
 

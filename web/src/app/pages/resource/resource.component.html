@@ -37,6 +37,9 @@
           <mat-icon> more_horiz</mat-icon>
         </button>
         <mat-menu #actionMenu="matMenu">
+          <a mat-menu-item [routerLink]="['/resource', resource.name]">
+            ACL sync
+          </a>
           <button mat-menu-item (click)="openResourceManagement(resource)">
             Edit
           </button>

@@ -45,6 +45,12 @@ export const routes: Routes = [
           import('./pages/resource').then((m) => m.ResourceComponent),
       },
       {
+        path: 'resource/:name',
+        canActivate: [adminGuard],
+        loadComponent: () =>
+          import('./pages/resource-sync').then((m) => m.ResourceSyncComponent),
+      },
+      {
         path: '404',
         loadComponent: () =>
           import('./pages/not-found').then((m) => m.NotFoundComponent),

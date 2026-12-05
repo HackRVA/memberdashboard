@@ -1,0 +1,189 @@
+<action-bar>
+  <header start>
+    <a mat-icon-button routerLink="/resource" aria-label="Back to resources">
+      <mat-icon>arrow_back</mat-icon>
+    </a>
+    <h2>Who can open the {{ name }} door</h2>
+  </header>
+  <div end>
+    <button mat-stroked-button (click)="openDoor()">Open the door</button>
+    <button mat-raised-button (click)="checkDoor()" [disabled]="checking || fixing">
+      {{ checking ? 'Checking the door...' : 'Check the door again' }}
+    </button>
+  </div>
+</action-bar>
+
+<p class="intro">
+  This page compares the members who <strong>should</strong> be able to open
+  this door (active members with access to it) against the fobs the door
+  itself has saved. If they don't match, some members can't get in, or old
+  fobs still open the door.
+</p>
+
+<section class="banner" [class]="verdict" role="status">
+  @switch (verdict) {
+  @case ('loading') {
+  <mat-icon>hourglass_empty</mat-icon>
+  <div><h3>Loading...</h3></div>
+  }
+  @case ('checking') {
+  <mat-icon>sync</mat-icon>
+  <div>
+    <h3>Checking the door...</h3>
+    <p>Asking the door which fobs it has. This takes a few seconds.</p>
+  </div>
+  }
+  @case ('ok') {
+  <mat-icon>check_circle</mat-icon>
+  <div>
+    <h3>Everything matches.</h3>
+    <p>
+      The {{ name }} door has exactly the right fobs: all
+      {{ plural(count('inSync'), 'active member') }} can get in, and no
+      other fobs open it.
+    </p>
+  </div>
+  }
+  @case ('problems') {
+  <mat-icon>warning</mat-icon>
+  <div>
+    <h3>The {{ name }} door's fob list is out of date.</h3>
+    <ul>
+      @if (count('missing')) {
+      <li>
+        <strong>{{ plural(count('missing'), 'member') }}</strong>
+        {{ count('missing') === 1 ? 'is' : 'are' }} supposed to get in but
+        can't.
+        <button mat-raised-button (click)="fixAll('addMissing')" [disabled]="fixing">
+          Add {{ count('missing') === 1 ? 'them' : 'all ' + count('missing') }} to the door
+        </button>
+      </li>
+      }
+      @if (count('extra')) {
+      <li>
+        <strong>{{ plural(count('extra'), 'fob') }}</strong> still
+        {{ count('extra') === 1 ? 'opens' : 'open' }} the door but
+        shouldn't.
+        <button mat-stroked-button class="danger" (click)="fixAll('removeExtra')" [disabled]="fixing">
+          Remove {{ count('extra') === 1 ? 'it' : 'all ' + count('extra') }} from the door
+        </button>
+      </li>
+      }
+    </ul>
+    <p class="hint">
+      Or fix one at a time with the buttons in the list below.
+    </p>
+  </div>
+  }
+  @case ('noAnswer') {
+  <mat-icon>wifi_off</mat-icon>
+  <div>
+    <h3>The door didn't answer.</h3>
+    <p>
+      @if (isOnline(sync.lastHeartBeat)) {
+      It last checked in {{ timeAgo(sync.lastHeartBeat) }}. Try
+      <strong>Check the door again</strong>.
+      } @else if (hasHeartbeat(sync.lastHeartBeat)) {
+      It hasn't checked in since {{ timeAgo(sync.lastHeartBeat) }}, so it may
+      be offline or unplugged.
+      } @else {
+      It hasn't checked in since the server started, so it may be offline or
+      unplugged.
+      }
+      The list below shows who <strong>should</strong> be able to get in.
+    </p>
+  </div>
+  }
+  }
+</section>
+
+@if (sync) {
+<section class="counts">
+  <span><strong>{{ sync.expectedUserCount }}</strong> should get in</span>
+  @if (sync.deviceListFetched) {
+  <span class="inSync">
+    <mat-icon>check_circle</mat-icon>
+    <strong>{{ count('inSync') }}</strong> can get in
+  </span>
+  <span class="missing">
+    <mat-icon>warning</mat-icon>
+    <strong>{{ count('missing') }}</strong> can't get in
+  </span>
+  <span class="extra">
+    <mat-icon>block</mat-icon>
+    <strong>{{ count('extra') }}</strong> shouldn't get in
+  </span>
+  }
+</section>
+
+<mat-form-field appearance="outline" class="filter">
+  <mat-label>Search by member name or fob number</mat-label>
+  <input
+    matInput
+    [value]="filter"
+    (input)="filter = $any($event.target).value"
+  />
+</mat-form-field>
+
+<div class="list-header" aria-hidden="true">
+  <span></span><span>Member</span><span>Fob number</span><span>Status</span><span></span>
+</div>
+<ul class="rows">
+  @for (entry of visibleEntries; track entry.uid + entry.name) {
+  <li class="row" [class]="entry.status">
+    <mat-icon class="icon">{{ rowInfo[entry.status].icon }}</mat-icon>
+    <span class="name">{{ entry.name || 'Unknown fob' }}</span>
+    <span class="fob">{{ entry.uid }}</span>
+    <span class="what">
+      <span class="label">{{ rowInfo[entry.status].label }}</span>
+      @if (entry.status !== 'inSync') {
+      <span class="meaning">{{ meaning(entry) }}</span>
+      }
+    </span>
+    <div class="action">
+      @if (entry.status === 'missing') {
+      <button mat-raised-button (click)="addToDoor(entry)" [disabled]="fixing">
+        Add to door
+      </button>
+      } @else if (entry.status === 'extra') {
+      <button mat-stroked-button class="danger" (click)="removeFromDoor(entry)" [disabled]="fixing">
+        Remove from door
+      </button>
+      }
+    </div>
+  </li>
+  } @empty {
+  <li class="empty">
+    @if (filter) { No members or fobs match "{{ filter }}". } @else { No one is
+    set up to use this door. }
+  </li>
+  }
+</ul>
+
+<details class="technical">
+  <summary>Technical details</summary>
+  <p>
+    Every minute the door sends a short fingerprint of its fob list. If it
+    matches the fingerprint of the list it should have, the door is up to
+    date. The fingerprint only updates on the door's next check-in, so it can
+    lag a minute behind the list above.
+  </p>
+  <dl>
+    <dt>Last check-in</dt>
+    <dd>
+      {{ hasHeartbeat(sync.lastHeartBeat) ? (sync.lastHeartBeat | date: 'medium') : 'never' }}
+    </dd>
+    <dt>Fingerprint (door / expected)</dt>
+    <dd class="mono">
+      {{ sync.deviceHash || '--' }} / {{ sync.expectedHash }}
+      @if (sync.deviceHash) { ({{ sync.hashMatch ? 'match' : 'different' }}) }
+    </dd>
+    <dt>Fobs on door (at last check-in)</dt>
+    <dd>{{ sync.deviceHash ? sync.deviceUserCount : '--' }}</dd>
+    <dt>Fob list last read from door</dt>
+    <dd>
+      {{ sync.deviceListFetched ? (sync.deviceListUpdated | date: 'medium') : 'not yet' }}
+    </dd>
+  </dl>
+</details>
+}

@@ -2,7 +2,11 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
+  ACLSyncResponse,
   BulkAddMembersToResourceRequest,
+  DeviceUIDRequest,
+  FixDeviceAction,
+  FixDeviceResponse,
   RegisterResourceRequest,
   RemoveMemberResourceRequest,
   RemoveResourceRequest,
@@ -65,5 +69,41 @@ export class ResourceService {
         body: request,
       }
     );
+  }
+
+  getACLSync(name: string): Observable<ACLSyncResponse> {
+    return this.http.get<ACLSyncResponse>(this.aclSyncUrl(name));
+  }
+
+  fetchDeviceUIDs(name: string): Observable<void> {
+    return this.http.post<void>(this.aclSyncUrl(name) + '/fetch', {});
+  }
+
+  addDeviceUID(name: string, request: DeviceUIDRequest): Observable<void> {
+    return this.http.post<void>(this.aclSyncUrl(name) + '/uid', request);
+  }
+
+  removeDeviceUID(name: string, request: DeviceUIDRequest): Observable<void> {
+    return this.http.request<void>('DELETE', this.aclSyncUrl(name) + '/uid', {
+      body: request,
+    });
+  }
+
+  fixDevice(
+    name: string,
+    action: FixDeviceAction
+  ): Observable<FixDeviceResponse> {
+    return this.http.post<FixDeviceResponse>(
+      `${this.aclSyncUrl(name)}/fix/${action}`,
+      {}
+    );
+  }
+
+  openResource(name: string): Observable<void> {
+    return this.http.post<void>(this._resourceUrlSegment + '/open', { name });
+  }
+
+  private aclSyncUrl(name: string): string {
+    return `${this._resourceUrlSegment}/${encodeURIComponent(name)}/aclsync`;
   }
 }

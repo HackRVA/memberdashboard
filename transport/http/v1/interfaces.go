@@ -58,6 +58,10 @@ type ResourceHTTPHandler interface {
 	UpdateResourceACL(w http.ResponseWriter, req *http.Request)
 	Open(w http.ResponseWriter, req *http.Request)
 	DeleteResourceACL(w http.ResponseWriter, req *http.Request)
+	ACLSync(w http.ResponseWriter, req *http.Request)
+	FetchDeviceUIDs(w http.ResponseWriter, req *http.Request)
+	DeviceUID(w http.ResponseWriter, req *http.Request)
+	FixDevice(w http.ResponseWriter, req *http.Request)
 }
 
 type UserHTTPHandler interface {
