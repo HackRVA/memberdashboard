@@ -10,7 +10,7 @@ COPY ./web /app
 # compile and bundle typescript
 RUN npm run build
 
-FROM golang:1.26.1 as backend-build
+FROM golang:1.26.11 as backend-build
 
 WORKDIR /membership
 COPY . .
@@ -24,7 +24,7 @@ RUN go mod vendor
 RUN go build -o server -ldflags "-X github.com/HackRVA/memberserver/transport/http/v1.GitCommit=$(git rev-parse --short HEAD)" .
 
 # copy from build environments
-FROM golang:1.22
+FROM golang:1.26.11
 
 WORKDIR /app
 
