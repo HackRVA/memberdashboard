@@ -167,20 +167,20 @@ export class ResourceSyncComponent implements OnInit {
 
   addToDoor(entry: ACLSyncEntry): void {
     const ok = confirm(
-      `Add ${entry.name}'s fob to the ${this.name} door?\n\n` +
+      `Add ${entry.name}'s fob to ${this.name}?\n\n` +
         'They will be able to open this door.'
     );
     if (!ok) return;
     this.resourceService
       .addDeviceUID(this.name, { uid: entry.uid, name: entry.name })
       .subscribe(() =>
-        this.reloadSoon(`Added ${entry.name}'s fob to the ${this.name} door`)
+        this.reloadSoon(`Added ${entry.name}'s fob to ${this.name}`)
       );
   }
 
   removeFromDoor(entry: ACLSyncEntry): void {
     const ok = confirm(
-      `Remove fob ${entry.uid} from the ${this.name} door?\n\n` +
+      `Remove fob ${entry.uid} from ${this.name}?\n\n` +
         'It will stop opening this door. ' +
         "This doesn't change anything in the member list."
     );
@@ -188,7 +188,7 @@ export class ResourceSyncComponent implements OnInit {
     this.resourceService
       .removeDeviceUID(this.name, { uid: entry.uid })
       .subscribe(() =>
-        this.reloadSoon(`Removed fob ${entry.uid} from the ${this.name} door`)
+        this.reloadSoon(`Removed fob ${entry.uid} from ${this.name}`)
       );
   }
 
@@ -199,9 +199,9 @@ export class ResourceSyncComponent implements OnInit {
       action === 'addMissing' ? this.count('missing') : this.count('extra');
     const ok = confirm(
       action === 'addMissing'
-        ? `Add ${this.plural(n, 'missing member')} to the ${this.name} door?\n\n` +
+        ? `Add ${this.plural(n, 'missing member')} to ${this.name}?\n\n` +
             'They will all be able to open this door.'
-        : `Remove ${this.plural(n, 'fob')} from the ${this.name} door?\n\n` +
+        : `Remove ${this.plural(n, 'fob')} from ${this.name}?\n\n` +
             'They will all stop opening this door. ' +
             "This doesn't change anything in the member list."
     );
@@ -231,11 +231,11 @@ export class ResourceSyncComponent implements OnInit {
   }
 
   openDoor(): void {
-    if (!confirm(`Unlock the ${this.name} door now?`)) return;
+    if (!confirm(`Unlock ${this.name} now?`)) return;
     this.resourceService
       .openResource(this.name)
       .subscribe(() =>
-        this.snackBar.open(`Sent "open" to the ${this.name} door`, '', {
+        this.snackBar.open(`Sent "open" to ${this.name}`, '', {
           duration: 3000,
         })
       );

@@ -3,7 +3,7 @@
     <a mat-icon-button routerLink="/resource" aria-label="Back to resources">
       <mat-icon>arrow_back</mat-icon>
     </a>
-    <h2>Who can open the {{ name }} door</h2>
+    <h2>Who can open {{ name }}</h2>
   </div>
   <div class="actions">
     <button mat-stroked-button (click)="openDoor()">Open the door</button>
@@ -38,7 +38,7 @@
   <div>
     <h3>Everything matches.</h3>
     <p>
-      The {{ name }} door has exactly the right fobs: all
+      {{ name }} has exactly the right fobs: all
       {{ plural(count('inSync'), 'active member') }} can get in, and no
       other fobs open it.
     </p>
@@ -47,7 +47,7 @@
   @case ('problems') {
   <mat-icon>warning</mat-icon>
   <div>
-    <h3>The {{ name }} door's fob list is out of date.</h3>
+    <h3>{{ name }}'s fob list is out of date.</h3>
     <ul>
       @if (count('missing')) {
       <li>
