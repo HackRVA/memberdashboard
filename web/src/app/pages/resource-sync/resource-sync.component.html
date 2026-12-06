@@ -1,17 +1,17 @@
-<action-bar>
-  <header start>
+<header class="page-header">
+  <div class="title">
     <a mat-icon-button routerLink="/resource" aria-label="Back to resources">
       <mat-icon>arrow_back</mat-icon>
     </a>
     <h2>Who can open the {{ name }} door</h2>
-  </header>
-  <div end>
+  </div>
+  <div class="actions">
     <button mat-stroked-button (click)="openDoor()">Open the door</button>
     <button mat-raised-button (click)="checkDoor()" [disabled]="checking || fixing">
       {{ checking ? 'Checking the door...' : 'Check the door again' }}
     </button>
   </div>
-</action-bar>
+</header>
 
 <p class="intro">
   This page compares the members who <strong>should</strong> be able to open

@@ -15,7 +15,6 @@ import {
   ACLSyncStatus,
   FixDeviceAction,
 } from '@md-shared/types';
-import { ActionBarComponent } from '@md-shared/components/action-bar';
 
 type RowInfo = { icon: string; label: string; meaning: string };
 
@@ -65,7 +64,6 @@ type Verdict = 'loading' | 'checking' | 'ok' | 'problems' | 'noAnswer';
     MatButtonModule,
     MatIconModule,
     MatInputModule,
-    ActionBarComponent,
   ],
   templateUrl: './resource-sync.component.html',
   styleUrl: './resource-sync.component.scss',

@@ -5,24 +5,30 @@ $bad: $md-error;
 $warn: #f59e0b;
 $muted: rgba(127, 127, 127, 0.9);
 
-action-bar {
-  display: block;
-  margin-bottom: 8px;
+// wraps instead of overlapping on narrow screens
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin: 8px 0;
+  color: var(--text-color);
 
-  header {
+  .title,
+  .actions {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 8px;
-    color: var(--text-color);
-
-    mat-icon {
-      color: var(--primary-color);
-    }
   }
 
-  div {
-    display: flex;
-    gap: 8px;
+  h2 {
+    margin: 0;
+  }
+
+  .title mat-icon {
+    color: var(--primary-color);
   }
 
   button[mat-stroked-button] {
