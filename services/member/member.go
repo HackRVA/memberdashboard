@@ -69,14 +69,27 @@ func (m memberService) GetByEmail(ctx context.Context, email string) (models.Mem
 }
 
 func (m memberService) Update(ctx context.Context, member models.Member) error {
-	if _, err := m.CheckStatus(ctx, member.SubscriptionID); err != nil {
-		logrus.Error(err)
+	normalized := member
+	if !strings.EqualFold(normalized.SubscriptionID, "none") {
+		normalized = normalized.EnsureUpperSubscriptionID()
 	}
-	return m.store.UpdateMember(ctx, member)
+	if err := m.store.UpdateMember(ctx, normalized); err != nil {
+		return err
+	}
+	if normalized.SubscriptionID != "" && !strings.EqualFold(normalized.SubscriptionID, "none") {
+		if _, err := m.CheckStatus(ctx, normalized.SubscriptionID); err != nil {
+			logrus.Error(err)
+		}
+	}
+	return nil
 }
 
 func (m memberService) UpdateMemberByID(ctx context.Context, memberID string, update models.Member) error {
-	return m.store.UpdateMemberByID(ctx, memberID, update)
+	normalized := update
+	if !strings.EqualFold(normalized.SubscriptionID, "none") {
+		normalized = normalized.EnsureUpperSubscriptionID()
+	}
+	return m.store.UpdateMemberByID(ctx, memberID, normalized)
 }
 
 func (m memberService) AssignRFID(ctx context.Context, email string, rfid string) (models.Member, error) {
@@ -97,22 +110,17 @@ func (m memberService) AssignRFID(ctx context.Context, email string, rfid string
 }
 
 func (ms memberService) GetMemberBySubscriptionID(ctx context.Context, subscriptionID string) (models.Member, error) {
-	_, email, err := ms.paymentProvider.GetSubscriber(subscriptionID)
-	if err != nil {
-		return models.Member{}, err
+	if strings.TrimSpace(subscriptionID) == "" || strings.EqualFold(subscriptionID, "none") {
+		return models.Member{}, fmt.Errorf("invalid subscriptionID: %q", subscriptionID)
 	}
 
-	m, err := ms.GetByEmail(ctx, email)
-	if err != nil {
-		return models.Member{}, err
+	for _, el := range ms.store.GetMembers(ctx) {
+		if strings.EqualFold(el.SubscriptionID, subscriptionID) {
+			return el, nil
+		}
 	}
 
-	if !strings.EqualFold(m.SubscriptionID, subscriptionID) {
-		logrus.Errorf("subscriptionID doesn't match with member: %s, %s", m.Email, m.Name)
-		return m, fmt.Errorf("subscriptionID doesn't match with member: %s, %s", m.Email, m.Name)
-	}
-
-	return m, nil
+	return models.Member{}, fmt.Errorf("could not find a member with subscriptionID: %s", subscriptionID)
 }
 
 func (ms memberService) CheckStatus(ctx context.Context, subscriptionID string) (models.Member, error) {
