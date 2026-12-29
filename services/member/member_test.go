@@ -156,6 +156,94 @@ func TestMemberService_GetMemberBySubscriptionID(t *testing.T) {
 	assert.Equal(t, newMember.Email, member.Email)
 }
 
+func TestMemberService_GetMemberBySubscriptionID_IgnoresPayPalEmailMismatch(t *testing.T) {
+	ctx := context.Background()
+	mockStore := &in_memory.In_memory{}
+	mockPaymentProvider := &MockPaymentProvider{}
+	memberService := member.New(mockStore, nil, mockPaymentProvider)
+
+	newMember := models.Member{
+		Name:           "Different Email User",
+		Email:          "member-local@example.com",
+		SubscriptionID: "testSubID",
+	}
+	_, err := memberService.Add(ctx, newMember)
+	assert.NoError(t, err)
+
+	got, err := memberService.GetMemberBySubscriptionID(ctx, "testsubid")
+	assert.NoError(t, err)
+	assert.Equal(t, "member-local@example.com", got.Email)
+
+	_, err = memberService.GetMemberBySubscriptionID(ctx, "unknown-sub")
+	assert.Error(t, err)
+	_, err = memberService.GetMemberBySubscriptionID(ctx, "none")
+	assert.Error(t, err)
+	_, err = memberService.GetMemberBySubscriptionID(ctx, "NONE")
+	assert.Error(t, err)
+	_, err = memberService.GetMemberBySubscriptionID(ctx, "")
+	assert.Error(t, err)
+}
+
+func TestMemberService_Update_PersistsSubscriptionIDBeforeStatusCheck(t *testing.T) {
+	ctx := context.Background()
+	mockStore := &in_memory.In_memory{}
+	mockPaymentProvider := &MockPaymentProvider{}
+	memberService := member.New(mockStore, nil, mockPaymentProvider)
+
+	initial := models.Member{
+		Name:  "Different Email User",
+		Email: "member-local@example.com",
+		Level: uint8(models.Inactive),
+	}
+	added, err := memberService.Add(ctx, initial)
+	assert.NoError(t, err)
+
+	added.Name = "Updated Name"
+	added.SubscriptionID = "testsubid"
+	err = memberService.Update(ctx, added)
+	assert.NoError(t, err)
+
+	updated, err := memberService.GetByEmail(ctx, "member-local@example.com")
+	assert.NoError(t, err)
+	assert.Equal(t, "Updated Name", updated.Name)
+	assert.Equal(t, "TESTSUBID", updated.SubscriptionID)
+	assert.Equal(t, uint8(models.Standard), updated.Level)
+}
+
+func TestMemberService_UpdateMemberByID_NormalizesSubscriptionID(t *testing.T) {
+	ctx := context.Background()
+	mockStore := &in_memory.In_memory{}
+	memberService := member.New(mockStore, nil, nil)
+
+	added, err := memberService.Add(ctx, models.Member{
+		Name:  "Member One",
+		Email: "member-one@example.com",
+	})
+	assert.NoError(t, err)
+
+	err = memberService.UpdateMemberByID(ctx, added.ID, models.Member{
+		Name:           "Member One Updated",
+		Email:          "member-one@example.com",
+		SubscriptionID: "testsubid",
+	})
+	assert.NoError(t, err)
+
+	updated, err := memberService.GetByEmail(ctx, "member-one@example.com")
+	assert.NoError(t, err)
+	assert.Equal(t, "TESTSUBID", updated.SubscriptionID)
+
+	err = memberService.UpdateMemberByID(ctx, added.ID, models.Member{
+		Name:           "Member One Updated",
+		Email:          "member-one@example.com",
+		SubscriptionID: "none",
+	})
+	assert.NoError(t, err)
+
+	updated, err = memberService.GetByEmail(ctx, "member-one@example.com")
+	assert.NoError(t, err)
+	assert.Equal(t, "none", updated.SubscriptionID)
+}
+
 func TestMemberService_CheckStatus(t *testing.T) {
 	ctx := context.Background()
 	mockStore := &in_memory.In_memory{}
