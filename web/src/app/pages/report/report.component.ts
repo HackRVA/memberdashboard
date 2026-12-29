@@ -98,7 +98,14 @@ export class ReportComponent implements OnInit, AfterViewInit {
 
   updateMembershipDistributionChart(chartData: ReportChartResponse): void {
     this.selectedDistribution = chartData;
-    this.renderDistributionChart();
+    this.renderCharts();
+  }
+
+  private isInSelectedYear(month: string): boolean {
+    // Both report labels and distribution titles use the format "Jan-06".
+    return (
+      !this.selectedDistribution || month.slice(-2) === this.selectedMonth.slice(-2)
+    );
   }
 
   private renderCharts(): void {
@@ -219,7 +226,9 @@ export class ReportComponent implements OnInit, AfterViewInit {
     if (!this.viewReady) return;
 
     const host = this.tierHistoryChart.nativeElement;
-    const data = this.toTierHistoryData();
+    const data = this.toTierHistoryData().filter((datum) =>
+      this.isInSelectedYear(datum.month)
+    );
     const width = Math.max(host.clientWidth, 280);
     const height = width < 520 ? 380 : 430;
     const margin = { top: 62, right: width < 520 ? 28 : 112, bottom: 52, left: 52 };
@@ -385,10 +394,14 @@ export class ReportComponent implements OnInit, AfterViewInit {
 
     const host = this.netChangeChart.nativeElement;
     const totals = this.toChartData(this.trendData);
-    const data: NetChangeDatum[] = totals.slice(1).map((datum, index) => ({
-      month: datum.label,
-      value: datum.value - totals[index].value,
-    }));
+    // Calculate changes before filtering so January can use December's total.
+    const data: NetChangeDatum[] = totals
+      .slice(1)
+      .map((datum, index) => ({
+        month: datum.label,
+        value: datum.value - totals[index].value,
+      }))
+      .filter((datum) => this.isInSelectedYear(datum.month));
     const width = Math.max(host.clientWidth, 280);
     const height = width < 520 ? 320 : 360;
     const margin = { top: 22, right: 24, bottom: 52, left: 52 };
